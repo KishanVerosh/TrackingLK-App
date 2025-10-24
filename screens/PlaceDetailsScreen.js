@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Image, StyleSheet, ScrollView, ActivityIndicator } from 'react-native';
+import { View, Text, Image, StyleSheet, ScrollView, ActivityIndicator, Button } from 'react-native';
 import axios from 'axios';
 import { EXPO_URL } from '../config/api';
 
 const EXPLORE_URL = EXPO_URL;
 
-export default function PlaceDetailsScreen({ route }) {
+export default function PlaceDetailsScreen({ route, navigation }) {
   const { postID, token } = route.params;
   const [place, setPlace] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -27,8 +27,11 @@ export default function PlaceDetailsScreen({ route }) {
     }
   };
 
-  if (loading) return <ActivityIndicator style={{ flex: 1 }} size="large" color="#000" />;
-  if (!place) return <Text style={{ textAlign: 'center', marginTop: 20 }}>No details found</Text>;
+  if (loading)
+    return <ActivityIndicator style={{ flex: 1 }} size="large" color="#000" />;
+
+  if (!place)
+    return <Text style={{ textAlign: 'center', marginTop: 20 }}>No details found</Text>;
 
   return (
     <ScrollView style={styles.container}>
@@ -38,6 +41,16 @@ export default function PlaceDetailsScreen({ route }) {
       <Text style={styles.desc}>{place.placeDescription}</Text>
       {place.caption && <Text style={styles.caption}>“{place.caption}”</Text>}
       <Text style={styles.date}>Posted on {new Date(place.createdAt).toLocaleString()}</Text>
+
+      {/* 🗺️ Button to go to Map Page */}
+      <View style={styles.mapButtonContainer}>
+        <Button
+  title="View on Map"
+  color="#007BFF"
+  onPress={() => navigation.navigate("MapScreen", { postID: place.postID })}
+/>
+
+      </View>
     </ScrollView>
   );
 }
@@ -49,5 +62,10 @@ const styles = StyleSheet.create({
   rating: { fontSize: 16, color: '#888', marginBottom: 8 },
   desc: { fontSize: 16, marginBottom: 12, color: '#333' },
   caption: { fontSize: 16, fontStyle: 'italic', color: '#555', marginBottom: 12 },
-  date: { fontSize: 12, color: '#aaa' },
+  date: { fontSize: 12, color: '#aaa', marginBottom: 20 },
+  mapButtonContainer: {
+    marginTop: 10,
+    borderRadius: 8,
+    overflow: 'hidden',
+  },
 });
